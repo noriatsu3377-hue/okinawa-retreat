@@ -626,3 +626,17 @@ html:not(.js) .mark{background-size:100% 100%}
 }
 .final .countdown{margin-top:14px}
 @media(min-width:900px){.tiers{grid-template-columns:1fr 1.6fr}}
+}
+.final .countdown{margin-top:14px}
+/* 読みやすさ改修 */
+.dam-photos-2{grid-template-columns:repeat(2,1fr)}
+.dayblock-tight{margin-top:32px}
+.take-sand{background:var(--kinari)}
+.take-flow{list-style:none;counter-reset:t;padding:0;margin:0 0 28px;display:grid;gap:8px}
+.take-flow li{counter-increment:t;background:#fff;border-radius:6px;padding:12px 16px;font-weight:700;color:var(--sea-d);display:flex;gap:12px;align-items:center}
+.take-flow li::before{content:counter(t,decimal-leading-zero);font-family:var(--min);color:var(--gold)}
+@media(min-width:900px){.take-flow{grid-template-columns:repeat(4,1fr)}.take-flow li{position:relative}.take-flow li:not(:last-child)::after{content:"→";position:absolute;right:-10px;color:var(--gold)}}
+.status-box{background:#fff;border:2px solid var(--mute);border-radius:8px;padding:14px 18px;margin:0 0 16px}
+.status-box b{display:block;font-size:13px;color:var(--mute)}
+.price-terms{background:#fff;border-radius:8px;padding:8px 20px 16px;border-top:0}
+.tier .tier-state{white-space:nowrap}
