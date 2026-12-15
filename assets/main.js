@@ -92,8 +92,25 @@
     upd();
   }
 
-  // 開始前は申込ボタンを止める
-  $$('[data-stage-cta][data-start]').forEach(a => { if (Date.now() < Date.parse(a.dataset.start)) { const s = document.createElement('span'); s.className = a.className.replace('btn-main', 'btn-off'); s.setAttribute('aria-disabled', 'true'); s.textContent = '受付開始前です'; a.replaceWith(s); } });
+  // 申込ボタン：開始前・受付中・締切後の3状態（data-start / data-end、日本時間）
+  const stage = () => {
+    const now = Date.now();
+    $$('[data-stage-cta]').forEach(a => {
+      const st = a.dataset.start ? Date.parse(a.dataset.start) : -Infinity, en = a.dataset.end ? Date.parse(a.dataset.end) : Infinity;
+      if (!a._orig) a._orig = { html: a.innerHTML, cls: a.className.replace('btn-off', 'btn-main'), href: a.getAttribute('href') };
+      const off = now < st ? '受付開始前です' : now >= en ? '受付終了' : '';
+      if (off) { a.className = a._orig.cls.replace('btn-main', 'btn-off'); a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); a.textContent = off; }
+      else { a.className = a._orig.cls; a.setAttribute('href', a._orig.href); a.removeAttribute('aria-disabled'); a.innerHTML = a._orig.html; }
+    });
+    $$('[data-stage-text]').forEach(el => {
+      const st = Date.parse(el.dataset.start), en = Date.parse(el.dataset.end);
+      const k = now < st ? 'before' : now >= en ? 'after' : 'open';
+      if (el.dataset[k]) el.innerHTML = el.dataset[k];
+    });
+    const next = [...$$('[data-stage-cta]')].flatMap(a => [a.dataset.start, a.dataset.end]).filter(Boolean).map(Date.parse).filter(t => t > now).sort((x, y) => x - y)[0];
+    if (next && next - now < 2147483647) setTimeout(stage, next - now + 500);
+  };
+  stage();
 
   // 実在の締切がある時だけ残り時間。締切後は申込ボタンを止める（価格は自動で切り替えない）
   $$('.countdown[data-end]').forEach(el => {
